@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VitacoraGems</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#f5f4f0">
+<meta name="theme-color" content="#2a2722">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,36 +13,36 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=VT323&display=swap" rel="stylesheet">
 <style>
-/* VOICE: tranquil i clar, una llibreta personal de cada dia.
-   IDEA: una agenda de paper blanc: una pàgina per als propòsits de l'any i una altra per als pendents amb el seu calendari.
-   PICTURE: la llista i el calendari de 12 mesos són la imatge; res més al voltant.
-   COLOUR and TYPE: blanc, gris càlid de fons, verd maragda #0f8a6a com a únic accent; Figtree.
-   LAYOUT: capçalera amb dues pestanyes, contingut en targetes amples, calendari en graella que s'apila al mòbil. */
-:root{color-scheme:light dark;
---bg:light-dark(#f5f4f0,#141614);--card:light-dark(#fff,#1d201e);--ink:light-dark(#1d2320,#ecefe9);--mute:light-dark(#6b736e,#9aa39d);
---line:light-dark(#e6e4dd,#2e332f);--acc:light-dark(#0f8a6a,#3cc79c);--accs:light-dark(#e3f4ee,#163a2f);--accink:light-dark(#fff,#08251c);--red:light-dark(#c0392b,#ff7a6b)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: senzill i clar, amb el caliu d'un ordinador antic.
+   IDEA: la pantalla de fòsfor verd d'un PC dels 80, dins d'un marc beix, però amb una interfície neta d'avui.
+   PICTURE: la llista i el calendari, brillant en verd sobre negre, amb línies d'escaneig suaus.
+   COLOUR and TYPE: marc beix #d9d0b4, pantalla #06120a, verd #39ff6a, ambre i vermell per a prioritats; VT323 per als títols, IBM Plex Mono per al text.
+   LAYOUT: tota l'app viu dins la pantalla; pestanyes a dalt, targetes amb vora, calendari en graella que s'apila al mòbil. */
+:root{color-scheme:dark;--frame:#d9d0b4;--scr:#06120a;--bg:#0a1c10;--card:#0c2113;--ink:#b6ffc8;--mute:#5fae78;--line:#1f4a2c;--acc:#39ff6a;--accs:#123d20;--accink:#03140a;--red:#ff6b5e;--p3:#ff6b5e;--p2:#ffc857;--p1:#5ec8ff;--alb:#211a06;--alline:#6b5520}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;min-height:100vh;background:linear-gradient(160deg,#ece5cc,var(--frame) 40%,#bdb294);color:var(--ink);font:15px/1.5 "IBM Plex Mono",ui-monospace,monospace;overflow-x:clip;padding:clamp(8px,2vw,22px)}
+.screen{position:relative;min-height:calc(100vh - 2*clamp(8px,2vw,22px));background:radial-gradient(ellipse at 50% 40%,#0b1d10 0,var(--scr) 70%);border-radius:clamp(14px,2vw,26px);box-shadow:0 0 0 clamp(4px,.8vw,8px) #2a2722,inset 0 0 80px rgba(0,0,0,.8),inset 0 0 30px rgba(57,255,106,.08);overflow:hidden;text-shadow:0 0 3px rgba(57,255,106,.35)}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,0,0,.22) 2px 3px);z-index:20}
+.led{position:fixed;right:clamp(14px,2.4vw,30px);bottom:4px;width:8px;height:8px;border-radius:50%;background:#4cff6e;box-shadow:0 0 6px #4cff6e;z-index:30}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,14px) 90px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(3vw,12px) 70px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:22px 0 18px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px}
-.logo{width:34px;height:34px;border-radius:10px;background:var(--acc);display:grid;place-items:center}
+.brand{display:flex;align-items:center;gap:10px;font:400 28px/1 VT323,monospace;color:var(--acc)}
+.logo{width:32px;height:32px;border-radius:8px;border:2px solid var(--acc);display:grid;place-items:center}
 .tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
 .tab{border:0;background:none;border-radius:999px;padding:9px 18px;min-height:42px;font-weight:600;color:var(--mute)}
-.tab.on{background:var(--acc);color:var(--accink)}
+.tab.on{background:var(--acc);color:var(--accink);text-shadow:none}
 .view{display:none}.view.show{display:block}
-h1{font-size:clamp(28px,4vw,38px);line-height:1.1;margin:6px 0 4px;font-weight:700;text-wrap:balance}
+h1{font:400 clamp(38px,5vw,52px)/1 VT323,monospace;margin:6px 0 6px;color:var(--acc);text-wrap:balance;text-shadow:0 0 8px rgba(57,255,106,.55)}
 .sub{color:var(--mute);margin:0 0 20px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,24px)}
 .yearbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:38px;font-weight:500}
-.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.on{background:var(--acc);color:var(--accink);border-color:var(--acc);text-shadow:none}
 .chip small{color:inherit;opacity:.65;margin-left:4px}
 .arrow{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;padding:0}
 .prog{display:flex;align-items:center;gap:14px;margin-bottom:18px}
@@ -50,9 +50,10 @@ h1{font-size:clamp(28px,4vw,38px);line-height:1.1;margin:6px 0 4px;font-weight:7
 .prog .fill{height:100%;background:var(--acc);border-radius:99px;transition:width .3s}
 .prog b{font-size:15px;white-space:nowrap}
 .add{display:flex;gap:8px;margin-bottom:10px}
-.add input{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;font-size:16px;min-height:48px}
+.add input{flex:1;border:1px solid var(--line);background:var(--bg);color:var(--ink);caret-color:var(--acc);border-radius:12px;padding:12px 14px;font-size:16px;min-height:48px}
 .add input:focus{outline:none;border-color:var(--acc);background:var(--card)}
-.btn{border:0;background:var(--acc);color:var(--accink);border-radius:12px;padding:0 18px;min-height:48px;font-weight:600;white-space:nowrap}
+.add input::placeholder{color:#3f7a52}
+.btn{border:0;background:var(--acc);color:var(--accink);text-shadow:none;border-radius:12px;padding:0 18px;min-height:48px;font-weight:600;white-space:nowrap}
 .ls{list-style:none;margin:0;padding:0}
 .ls li{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--line)}
 .ls li:last-child{border-bottom:0}
@@ -65,9 +66,9 @@ h1{font-size:clamp(28px,4vw,38px);line-height:1.1;margin:6px 0 4px;font-weight:7
 .ib{width:38px;height:38px;border:0;background:none;border-radius:10px;display:grid;place-items:center;color:var(--mute);flex:none;padding:0}
 .ib:hover{background:var(--bg);color:var(--ink)}.ib.del:hover{color:var(--red)}
 .empty{display:block!important;color:var(--mute);text-align:center;padding:26px 8px!important;border:0!important}
-.edit{flex:1;border:1px solid var(--acc);border-radius:8px;padding:6px 10px;background:var(--card)}
+.edit{flex:1;border:1px solid var(--acc);border-radius:8px;padding:6px 10px;background:var(--card);color:var(--ink)}
 .tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;align-items:start}
-h2{font-size:18px;margin:0 0 12px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h2{font:400 26px/1 VT323,monospace;color:var(--acc);margin:0 0 12px;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .filter{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .filter .chip{min-height:34px;padding:4px 12px;font-size:14px}
 select.mes{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 8px;font-size:14px;min-height:36px;max-width:120px}
@@ -91,25 +92,72 @@ select.mes.set{background:var(--accs);border-color:transparent;color:var(--acc);
 .unass.over{border-color:var(--acc);background:var(--accs)}
 .foot{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;color:var(--mute);font-size:14px;margin-top:22px}
 .foot .lk{border:0;background:none;color:var(--acc);font-weight:600;padding:6px 4px;min-height:36px}
-.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,40px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);max-width:calc(100vw - 28px);z-index:9}
+.toast{text-shadow:none;position:fixed;left:50%;bottom:22px;transform:translate(-50%,40px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);max-width:calc(100vw - 28px);z-index:9}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{border:0;background:none;color:var(--acc);font-weight:700;padding:6px 8px;min-height:36px}
-:root .toast button{color:light-dark(#7fe3c2,#0f8a6a)}
-@media(prefers-reduced-motion:no-preference){.toast{transition:.2s}}
+:root .toast button{color:#0a7a30}
+
+.ls li{flex-wrap:wrap}
+.ls .main{display:flex;align-items:center;gap:10px;width:100%}
+.ls .body{flex:1;display:flex;flex-direction:column;gap:3px;cursor:pointer}
+.meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mute)}
+.meta span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.meta .late,.alerts .late{color:var(--red);font-weight:600}
+.pr{width:34px;height:34px;flex:none;border:0;background:none;border-radius:8px;display:grid;place-items:center;padding:0}
+.pr i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);display:block}
+.pr.p3 i{background:var(--p3);border-color:var(--p3)}.pr.p2 i{background:var(--p2);border-color:var(--p2)}.pr.p1 i{background:var(--p1);border-color:var(--p1)}
+.ptag{font-weight:600}.ptag.p3{color:var(--p3)}.ptag.p2{color:var(--p2)}.ptag.p1{color:var(--p1)}
+.bell.on{color:var(--p2)}
+.det{width:100%;margin:10px 0 4px 36px;padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line);display:grid;gap:12px;max-width:calc(100% - 36px)}
+.det label{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
+.det .r{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.det input[type=date],.det input[type=time],.det select{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px;font-size:16px;min-height:42px;color:var(--ink);color-scheme:dark}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:8px 12px;min-height:40px;font-size:14px;font-weight:600;color:var(--mute)}
+.seg button.on{background:var(--acc);color:var(--accink);text-shadow:none}
+.sw{display:flex!important;align-items:center;gap:10px!important;color:var(--ink)!important;font-size:15px!important;cursor:pointer}
+.sw input{width:20px;height:20px;accent-color:var(--acc)}
+.det .acts{display:flex;flex-wrap:wrap;gap:8px}
+.sbtn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;min-height:40px;font-weight:600;font-size:14px;color:var(--ink)}
+.sbtn:hover{border-color:var(--acc)}
+.sbtn.red{color:var(--red)}
+.alerts{display:none;background:var(--alb);border:1px solid var(--alline);color:var(--p2);border-radius:16px;padding:14px 16px;margin-bottom:18px}
+.alerts.show{display:block}
+.alerts h3{margin:0 0 6px;font-size:22px;display:flex;align-items:center;gap:8px;font-weight:400}
+.alerts ul{margin:0;padding-left:28px;color:var(--ink)}
+.alerts li{padding:2px 0}
+.alerts .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.vt{display:flex;gap:4px}
+.vt .chip{min-height:34px;padding:4px 12px;font:500 14px/1 "IBM Plex Mono",monospace}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{font-size:13px;font-weight:600;color:var(--mute);text-align:center;padding:4px 0}
+.day{border:1px solid var(--line);border-radius:8px;min-height:76px;padding:5px 6px;background:var(--card);cursor:pointer;display:flex;flex-direction:column;gap:2px;text-align:left;font-size:12px;line-height:1.25;overflow:hidden}
+.day:hover{border-color:var(--acc)}
+.day.out{visibility:hidden}
+.day .dn{font-weight:600;font-size:14px}
+.day.today .dn{background:var(--acc);color:var(--accink);text-shadow:none;border-radius:99px;width:24px;height:24px;display:grid;place-items:center}
+.day.sel{border:2px solid var(--acc);padding:4px 5px}
+.day .it{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+.day .it.p3{color:var(--p3)}.day .it.p2{color:var(--p2)}.day .it.done{text-decoration:line-through;opacity:.6}
+.dots{display:none;gap:3px;flex-wrap:wrap}.dots i{width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.day.over{background:var(--accs)}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.mhead b{font:400 24px/1 VT323,monospace}
+@media(prefers-reduced-motion:no-preference){.toast{text-shadow:none;transition:.2s}}
 @media(max-width:860px){.tgrid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){header{padding-top:16px}.tabs{width:100%}.tab{flex:1;padding:9px 8px}.cal{grid-template-columns:repeat(2,minmax(0,1fr))}.cell{min-height:96px}.btn{padding:0 14px}}
+@media(max-width:600px){.day{min-height:52px}.day .it{display:none}.dots{display:flex}.det{margin-left:0;max-width:100%}header{padding-top:16px}.tabs{width:100%}.tab{flex:1;padding:9px 8px}.cal{grid-template-columns:repeat(2,minmax(0,1fr))}.cell{min-height:96px}.btn{padding:0 14px}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="screen"><div class="wrap">
  <header>
-  <div class="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>VitacoraGems</div>
+  <div class="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#39ff6a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>VitacoraGems</div>
   <nav class="tabs" aria-label="Apartats"><button class="tab on" id="tb-p">Propòsits</button><button class="tab" id="tb-t">Pendents</button></nav>
  </header>
 
  <section class="view show" id="w-p" aria-label="Propòsits">
   <h1>Propòsits del <span id="py-t"></span></h1>
-  <p class="sub">Què vols aconseguir aquest any? Marca'ls a mesura que els compleixis.</p>
+  <p class="sub">Què vols aconseguir aquest any? Toca el punt de color per donar-li prioritat.</p>
   <div class="yearbar"><button class="arrow" id="py-prev" aria-label="Any anterior">‹</button><div id="years" style="display:contents"></div><button class="arrow" id="py-next" aria-label="Any següent">›</button></div>
   <div class="card">
    <div class="prog"><div class="track"><div class="fill" id="pfill" style="width:0"></div></div><b id="pcount"></b></div>
@@ -120,7 +168,8 @@ select.mes.set{background:var(--accs);border-color:transparent;color:var(--acc);
 
  <section class="view" id="w-t" aria-label="Temes pendents">
   <h1>Temes pendents</h1>
-  <p class="sub">Apunta-ho tot i assigna cada tema a un mes.</p>
+  <p class="sub">Apunta-ho tot, posa-hi prioritat i, si cal, un dia i un avís. Toca un tema per veure'n les opcions.</p>
+  <div class="alerts" id="alerts" role="region" aria-label="Avisos"></div>
   <div class="tgrid">
    <div class="card tl">
     <form class="add" id="tform"><input id="tin" autocomplete="off" maxlength="200" placeholder="Afegeix un tema pendent…" aria-label="Nou tema pendent"><button class="btn" type="submit">Afegir</button></form>
@@ -129,15 +178,16 @@ select.mes.set{background:var(--accs);border-color:transparent;color:var(--acc);
     <div class="unass" id="unass">Deixa anar aquí un tema per treure'l del calendari</div>
    </div>
    <div class="card">
-    <h2><span>Calendari</span><span class="calhead"><button class="arrow" id="cy-prev" aria-label="Any anterior">‹</button><b id="cy"></b><button class="arrow" id="cy-next" aria-label="Any següent">›</button></span></h2>
-    <div class="cal" id="cal"></div>
-    <p class="hint">Tria el mes al desplegable de cada tema, o arrossega'l fins al mes. Toca un mes per veure només els seus temes.</p>
+    <h2><span>Calendari</span><span class="vt" id="vt"><button class="chip" data-v="mes">Mes</button><button class="chip" data-v="any">Any</button></span></h2>
+    <div id="calbox"></div>
+    <p class="hint" id="calhint"></p>
    </div>
   </div>
  </section>
 
  <div class="foot"><span id="sv">—</span><button class="lk" id="exp">Exporta una còpia</button><button class="lk" id="imp">Importa una còpia</button><input type="file" id="impf" accept="application/json,.json" hidden></div>
 </div>
+</div><span class="led" aria-hidden="true"></span>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="tundo">Desfés</button></div>
 
 <script>
@@ -152,9 +202,10 @@ const ICK='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="c
 const IED='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
 const IDEL='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
 let S={propos:[],temes:[]};
-let ui={py:THIS,cy:THIS,cm:null,filter:"tots",win:"w-p"};
+const PWA=true;
+let ui={py:THIS,cy:THIS,cm:THISM,cd:null,filter:"tots",win:"w-p",cal:"mes",open:null};
 let hist=[],dbDoc=null,dirty=false,saving=false,again=false,timer=null,tt=null;
-try{const l=JSON.parse(localStorage.getItem(LS)||"null");if(l&&Array.isArray(l.propos))S=l;const u=JSON.parse(localStorage.getItem(LS+".ui")||"null");if(u){ui.win=u.win||ui.win;ui.filter=u.filter||ui.filter}}catch(e){}
+try{const l=JSON.parse(localStorage.getItem(LS)||"null");if(l&&Array.isArray(l.propos))S=l;const u=JSON.parse(localStorage.getItem(LS+".ui")||"null");if(u){ui.win=u.win||ui.win;ui.cal=u.cal||ui.cal}}catch(e){}
 
 const clean=d=>({propos:Array.isArray(d&&d.propos)?d.propos:[],temes:Array.isArray(d&&d.temes)?d.temes:[]});
 const setSave=t=>$("sv").textContent=t;
@@ -177,77 +228,180 @@ function undo(){const p=hist.pop();if(!p)return;S=JSON.parse(p);commit("Canvi de
 $("tundo").onclick=undo;
 document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="z"&&!/INPUT|SELECT/.test(document.activeElement.tagName)){e.preventDefault();undo()}});
 
-function showWin(id){ui.win=id;for(const w of["w-p","w-t"]){$(w).classList.toggle("show",w===id);$("tb-"+w.slice(2)).classList.toggle("on",w===id)}try{localStorage.setItem(LS+".ui",JSON.stringify({win:ui.win,filter:ui.filter}))}catch(e){}}
+function showWin(id){ui.win=id;for(const w of["w-p","w-t"]){$(w).classList.toggle("show",w===id);$("tb-"+w.slice(2)).classList.toggle("on",w===id)}try{localStorage.setItem(LS+".ui",JSON.stringify({win:ui.win,cal:ui.cal}))}catch(e){}}
 $("tb-p").onclick=()=>showWin("w-p");$("tb-t").onclick=()=>showWin("w-t");
 
-const row=(it,extra)=>`<li class="${it.done?"done":""}" data-id="${it.id}"${extra||""}><button class="chk" aria-pressed="${it.done}" aria-label="${it.done?"Desmarca":"Marca com a fet"}">${ICK}</button><span class="tx">${esc(it.text)}</span>`;
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const TODAY=()=>ymd(new Date());
+const PRIO=["Sense prioritat","Baixa","Mitjana","Alta"];
+const IBELL='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>';
+const IBELLF=IBELL.replace('fill="none"','fill="currentColor"');
+const ICAL='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
+const fmtDate=s=>{const[y,m,d]=s.split("-").map(Number);return d+" "+MES[m-1].slice(0,3).toLowerCase()+(y!==THIS?" "+y:"")};
+const isLate=t=>!t.done&&t.date&&(t.date<TODAY()||(t.date===TODAY()&&t.time&&t.time<pad(new Date().getHours())+":"+pad(new Date().getMinutes())));
+const byPrio=(a,b)=>(a.done-b.done)||((b.prio||0)-(a.prio||0))||((a.date||"9999")<(b.date||"9999")?-1:(a.date||"9999")>(b.date||"9999")?1:0);
+const prBtn=it=>`<button class="pr p${it.prio||0}" data-a="prio" aria-label="Prioritat: ${PRIO[it.prio||0]}. Toca per canviar-la" title="Prioritat: ${PRIO[it.prio||0]}"><i></i></button>`;
+const chk=it=>`<button class="chk" data-a="chk" aria-pressed="${it.done}" aria-label="${it.done?"Desmarca":"Marca com a fet"}">${ICK}</button>`;
+
 /* ---- propòsits ---- */
 function renderP(){
   const ys=new Set(S.propos.map(p=>p.year));ys.add(THIS);ys.add(THIS+1);ys.add(ui.py);
   $("years").innerHTML=[...ys].sort((a,b)=>a-b).map(y=>{const n=S.propos.filter(p=>p.year===y).length;return`<button class="chip ${y===ui.py?"on":""}" aria-pressed="${y===ui.py}" data-y="${y}">${y}${n?`<small>${n}</small>`:""}</button>`}).join("");
   $("py-t").textContent=ui.py;
-  const L=S.propos.filter(p=>p.year===ui.py),d=L.filter(p=>p.done).length;
-  $("plist").innerHTML=L.length?L.map(p=>row(p)+`<button class="ib" data-a="edit" aria-label="Edita">${IED}</button><button class="ib del" data-a="del" aria-label="Esborra">${IDEL}</button></li>`).join(""):`<li class="empty">Encara no hi ha cap propòsit per al ${ui.py}.<br>Escriu-ne un a dalt per començar.</li>`;
+  const L=S.propos.filter(p=>p.year===ui.py).sort(byPrio),d=L.filter(p=>p.done).length;
+  $("plist").innerHTML=L.length?L.map(p=>`<li class="${p.done?"done":""}" data-id="${p.id}"><div class="main">${chk(p)}<div class="body" data-a="edit"><span class="tx">${esc(p.text)}</span>${p.prio?`<span class="meta"><span class="ptag p${p.prio}">Prioritat ${PRIO[p.prio].toLowerCase()}</span></span>`:""}</div>${prBtn(p)}<button class="ib" data-a="edit" aria-label="Edita">${IED}</button><button class="ib del" data-a="del" aria-label="Esborra">${IDEL}</button></div></li>`).join(""):`<li class="empty">Encara no hi ha cap propòsit per al ${ui.py}.<br>Escriu-ne un a dalt per començar.</li>`;
   $("pfill").style.width=(L.length?d/L.length*100:0)+"%";
   $("pcount").textContent=L.length?`${d} de ${L.length} complerts`:"0 propòsits";
 }
 $("years").onclick=e=>{const b=e.target.closest("[data-y]");if(b){ui.py=+b.dataset.y;renderP()}};
 $("py-prev").onclick=()=>{ui.py--;renderP()};$("py-next").onclick=()=>{ui.py++;renderP()};
-$("pform").onsubmit=e=>{e.preventDefault();const v=$("pin").value.trim();if(!v)return;change(()=>S.propos.push({id:uid(),year:ui.py,text:v,done:false}),"Propòsit afegit");$("pin").value=""};
-
-function listActions(listId,coll,label){
-  const el=$(listId);
-  el.addEventListener("click",e=>{const li=e.target.closest("li[data-id]");if(!li)return;const id=li.dataset.id;
-    if(e.target.closest(".chk")){let now;change(()=>{const it=S[coll].find(x=>x.id===id);if(it){it.done=!it.done;now=it.done}});toast(now?label+" fet!":label+" reobert",true);return}
-    const b=e.target.closest("button[data-a]");if(!b)return;
-    if(b.dataset.a==="del")change(()=>{S[coll]=S[coll].filter(x=>x.id!==id)},label+" esborrat",true);
-    if(b.dataset.a==="edit")startEdit(li,coll)});
-  el.addEventListener("dblclick",e=>{const t=e.target.closest(".tx");if(t)startEdit(t.closest("li"),coll)});
-}
+$("pform").onsubmit=e=>{e.preventDefault();const v=$("pin").value.trim();if(!v)return;change(()=>S.propos.push({id:uid(),year:ui.py,text:v,done:false,prio:0}),"Propòsit afegit");$("pin").value=""};
+$("plist").addEventListener("click",e=>{const li=e.target.closest("li[data-id]"),b=e.target.closest("[data-a]");if(!li||!b)return;const id=li.dataset.id,it=S.propos.find(x=>x.id===id);if(!it)return;
+  const a=b.dataset.a;
+  if(a==="chk"){change(()=>{it.done=!it.done});toast(it.done?"Propòsit complert!":"Propòsit reobert",true)}
+  if(a==="prio")change(()=>{it.prio=((it.prio||0)+1)%4},"Prioritat: "+PRIO[((it.prio||0)+1)%4].toLowerCase());
+  if(a==="del")change(()=>{S.propos=S.propos.filter(x=>x.id!==id)},"Propòsit esborrat",true);
+  if(a==="edit")startEdit(li,"propos")});
 function startEdit(li,coll){
   const it=S[coll].find(x=>x.id===li.dataset.id);if(!it||li.querySelector(".edit"))return;
   const tx=li.querySelector(".tx"),inp=document.createElement("input");inp.className="edit";inp.value=it.text;inp.maxLength=200;inp.setAttribute("aria-label","Edita el text");
-  tx.replaceWith(inp);inp.focus();inp.select();li.draggable=false;
+  tx.replaceWith(inp);inp.focus();inp.select();
   let done=false;const end=ok=>{if(done)return;done=true;const v=inp.value.trim();if(ok&&v&&v!==it.text)change(()=>{const x=S[coll].find(y=>y.id===it.id);if(x)x.text=v},"Text desat");else render()};
-  inp.onkeydown=e=>{if(e.key==="Enter")end(true);if(e.key==="Escape")end(false)};inp.onblur=()=>end(true);
+  inp.onclick=e=>e.stopPropagation();inp.onkeydown=e=>{if(e.key==="Enter")end(true);if(e.key==="Escape")end(false)};inp.onblur=()=>end(true);
 }
-listActions("plist","propos","Propòsit");
 
 /* ---- temes pendents ---- */
-const FILT=[["tots","Tots"],["sense","Sense mes"],["mes","Per mes"],["fets","Fets"]];
-function monthOpts(t){const cur=t.month==null?"":(t.year===ui.cy?t.month:"x");let o=`<option value="">Sense mes</option>`;if(cur==="x")o+=`<option value="x" selected>${MES[t.month].slice(0,3)} ${t.year}</option>`;return o+MES.map((m,i)=>`<option value="${i}" ${cur===i?"selected":""}>${m}</option>`).join("")}
-function renderT(){
-  $("cy").textContent=ui.cy;
-  $("tfilter").innerHTML=FILT.map(([k,l])=>`<button class="chip ${ui.filter===k?"on":""}" data-f="${k}" aria-pressed="${ui.filter===k}">${k==="mes"&&ui.cm!=null?MES[ui.cm]+" "+ui.cy:l}</button>`).join("");
-  let L=S.temes.slice();
-  if(ui.filter==="sense")L=L.filter(t=>t.month==null&&!t.done);
-  if(ui.filter==="mes")L=ui.cm==null?[]:L.filter(t=>t.month===ui.cm&&t.year===ui.cy);
-  if(ui.filter==="fets")L=L.filter(t=>t.done);
-  if(ui.filter==="tots")L.sort((a,b)=>a.done-b.done);
-  const emp={tots:"No tens cap tema pendent.<br>Escriu-ne un a dalt.",sense:"Tots els temes tenen mes assignat.",mes:"Aquest mes no té cap tema.<br>Escriu-ne un a dalt i s'hi afegirà.",fets:"Encara no has tancat cap tema."}[ui.filter];
-  $("tlist").innerHTML=L.length?L.map(t=>row(t,' draggable="true"')+`<select class="mes ${t.month!=null?"set":""}" aria-label="Mes">${monthOpts(t)}</select><button class="ib del" data-a="del" aria-label="Esborra">${IDEL}</button></li>`).join(""):`<li class="empty">${emp}</li>`;
-  $("cal").innerHTML=MES.map((m,i)=>{const its=S.temes.filter(t=>t.month===i&&t.year===ui.cy).sort((a,b)=>a.done-b.done),open=its.filter(t=>!t.done).length;
-    return`<div class="cell ${i===THISM&&ui.cy===THIS?"now":""} ${ui.cm===i&&ui.filter==="mes"?"sel":""}" data-m="${i}" tabindex="0" role="button" aria-label="${m}: ${its.length} temes"><div class="mh"><span>${m}</span>${its.length?`<span class="n">${open||"✓"}</span>`:""}</div><ul>${its.slice(0,4).map(t=>`<li class="${t.done?"done":""}">${esc(t.text)}</li>`).join("")}${its.length>4?`<li>i ${its.length-4} més…</li>`:""}</ul></div>`}).join("");
+function monthOpts(t){let o=`<option value="">Sense mes</option>`;const off=t.month!=null&&t.year!==ui.cy;if(off)o+=`<option value="x" selected>${MES[t.month]} ${t.year}</option>`;return o+MES.map((m,i)=>`<option value="${i}" ${!off&&t.month===i?"selected":""}>${m} ${ui.cy}</option>`).join("")}
+function filtered(){
+  let L=S.temes.slice();const f=ui.filter;
+  if(f==="sense")L=L.filter(t=>t.month==null&&!t.done);
+  if(f==="avisos")L=L.filter(t=>t.bell&&!t.done);
+  if(f==="fets")L=L.filter(t=>t.done);
+  if(f==="mes")L=L.filter(t=>t.month===ui.cm&&t.year===ui.cy);
+  if(f==="dia")L=L.filter(t=>t.date===ui.cd);
+  return L.sort(byPrio);
 }
-$("tform").onsubmit=e=>{e.preventDefault();const v=$("tin").value.trim();if(!v)return;const m=ui.filter==="mes"&&ui.cm!=null?ui.cm:null;change(()=>S.temes.push({id:uid(),text:v,done:false,month:m,year:m==null?null:ui.cy}),m==null?"Tema afegit":"Tema afegit a "+MES[m]);$("tin").value=""};
-$("tfilter").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;ui.filter=b.dataset.f;if(ui.filter==="mes"&&ui.cm==null)ui.cm=ui.cy===THIS?THISM:0;showWin(ui.win);renderT()};
-$("cy-prev").onclick=()=>{ui.cy--;renderT()};$("cy-next").onclick=()=>{ui.cy++;renderT()};
-listActions("tlist","temes","Tema");
-$("tlist").addEventListener("change",e=>{if(e.target.tagName!=="SELECT")return;const id=e.target.closest("li").dataset.id,v=e.target.value;if(v==="x")return;assign(id,v===""?null:+v)});
-function assign(id,m){change(()=>{const t=S.temes.find(x=>x.id===id);if(!t)return;t.month=m;t.year=m==null?null:ui.cy},m==null?"Tema tret del calendari":"Assignat a "+MES[m]+" "+ui.cy,true)}
-const pick=m=>{ui.cm=m;ui.filter="mes";renderT();if(innerWidth<860)$("tlist").scrollIntoView({behavior:"smooth",block:"center"})};
-$("cal").onclick=e=>{const c=e.target.closest("[data-m]");if(c)pick(+c.dataset.m)};
-$("cal").onkeydown=e=>{const c=e.target.closest("[data-m]");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();pick(+c.dataset.m)}};
+function renderT(){
+  const F=[["tots","Tots"],["sense","Sense mes"],["avisos","Amb avís"],["fets","Fets"]];
+  if(ui.filter==="mes")F.push(["mes",MES[ui.cm]+" "+ui.cy+" ×"]);
+  if(ui.filter==="dia")F.push(["dia",fmtDate(ui.cd)+" ×"]);
+  $("tfilter").innerHTML=F.map(([k,l])=>`<button class="chip ${ui.filter===k?"on":""}" data-f="${k}" aria-pressed="${ui.filter===k}">${esc(l)}</button>`).join("");
+  $("tin").placeholder=ui.filter==="dia"?"Afegeix un tema per al "+fmtDate(ui.cd)+"…":ui.filter==="mes"?"Afegeix un tema per a "+MES[ui.cm]+"…":"Afegeix un tema pendent…";
+  const L=filtered();
+  const emp={tots:"No tens cap tema pendent.<br>Escriu-ne un a dalt.",sense:"Tots els temes tenen mes assignat.",avisos:"Cap tema té l'avís activat.<br>Toca un tema i activa la campaneta.",mes:"Aquest mes no té cap tema.<br>Escriu-ne un a dalt i s'hi afegirà.",dia:"Aquest dia no té cap tema.<br>Escriu-ne un a dalt i s'hi afegirà.",fets:"Encara no has tancat cap tema."}[ui.filter];
+  $("tlist").innerHTML=L.length?L.map(t=>{const late=isLate(t);
+    const meta=[t.prio?`<span class="ptag p${t.prio}">${PRIO[t.prio]}</span>`:"",t.date?`<span class="${late?"late":""}">${ICAL}${fmtDate(t.date)}${t.time?" · "+t.time:""}${late?" · endarrerit":""}</span>`:t.month!=null?`<span>${ICAL}${MES[t.month]}${t.year!==THIS?" "+t.year:""}</span>`:""].join("");
+    return`<li class="${t.done?"done":""}" data-id="${t.id}" draggable="true"><div class="main">${chk(t)}<div class="body" data-a="open" role="button" tabindex="0" aria-expanded="${ui.open===t.id}"><span class="tx">${esc(t.text)}</span>${meta?`<span class="meta">${meta}</span>`:""}</div>${prBtn(t)}<button class="ib bell ${t.bell?"on":""}" data-a="bell" aria-pressed="${!!t.bell}" aria-label="${t.bell?"Treu l'avís":"Activa l'avís"}">${t.bell?IBELLF:IBELL}</button></div>${ui.open===t.id?detail(t):""}</li>`}).join(""):`<li class="empty">${emp}</li>`;
+  renderCal();
+}
+function detail(t){
+  return`<div class="det">
+  <div class="r"><label>Prioritat<div class="seg">${[3,2,1,0].map(p=>`<button data-a="setprio" data-p="${p}" class="${(t.prio||0)===p?"on":""}">${p?PRIO[p]:"Cap"}</button>`).join("")}</div></label></div>
+  <div class="r"><label>Dia concret<input type="date" data-a="date" value="${t.date||""}"></label><label>Hora<input type="time" data-a="time" value="${t.time||""}" ${t.date?"":"disabled"}></label><label>O només el mes<select data-a="month">${monthOpts(t)}</select></label></div>
+  <label class="sw"><input type="checkbox" data-a="bellchk" ${t.bell?"checked":""}> Avisa'm${t.date?" el "+fmtDate(t.date)+(t.time?" a les "+t.time:""):" (posa-hi un dia)"}</label>
+  <div class="acts"><button class="sbtn" data-a="edit">Canvia el text</button>${PWA&&t.date?`<button class="sbtn" data-a="ics">Afegeix al calendari del mòbil</button>`:""}<button class="sbtn red" data-a="del">Esborra</button><button class="sbtn" data-a="open">Tanca</button></div></div>`;
+}
+const setT=(id,fn,msg,u)=>change(()=>{const t=S.temes.find(x=>x.id===id);if(t)fn(t)},msg,u);
+function setDate(t,v){t.date=v||null;if(v){const[y,m]=v.split("-").map(Number);t.year=y;t.month=m-1}else t.time=null}
+$("tlist").addEventListener("click",e=>{const li=e.target.closest("li[data-id]"),b=e.target.closest("[data-a]");if(!li||!b)return;const id=li.dataset.id,t=S.temes.find(x=>x.id===id);if(!t)return;
+  const a=b.dataset.a;if(b.tagName==="INPUT"||b.tagName==="SELECT")return;
+  if(a==="chk"){setT(id,x=>x.done=!x.done);toast(t.done?"Tema fet!":"Tema reobert",true)}
+  if(a==="open"){ui.open=ui.open===id?null:id;renderT()}
+  if(a==="prio")setT(id,x=>x.prio=((x.prio||0)+1)%4,"Prioritat: "+PRIO[((t.prio||0)+1)%4].toLowerCase());
+  if(a==="setprio")setT(id,x=>x.prio=+b.dataset.p);
+  if(a==="bell")toggleBell(t,!t.bell);
+  if(a==="del"){ui.open=null;change(()=>{S.temes=S.temes.filter(x=>x.id!==id)},"Tema esborrat",true)}
+  if(a==="edit")startEdit(li,"temes");
+  if(a==="ics")ics(t)});
+$("tlist").addEventListener("keydown",e=>{const b=e.target.closest('[data-a="open"][role=button]');if(b&&(e.key==="Enter"||e.key===" ")){e.preventDefault();b.click()}});
+$("tlist").addEventListener("change",e=>{const li=e.target.closest("li[data-id]");if(!li)return;const id=li.dataset.id,a=e.target.dataset.a,v=e.target.value;
+  if(a==="date")setT(id,t=>setDate(t,v),v?"Dia: "+fmtDate(v):"Dia tret");
+  if(a==="time")setT(id,t=>t.time=v||null,v?"Hora: "+v:"Hora treta");
+  if(a==="month"&&v!=="x")setT(id,t=>{t.date=null;t.time=null;t.month=v===""?null:+v;t.year=v===""?null:ui.cy},v===""?"Tret del calendari":"Assignat a "+MES[+v]);
+  if(a==="bellchk"){const t=S.temes.find(x=>x.id===id);if(t)toggleBell(t,e.target.checked)}});
+function toggleBell(t,on){
+  if(on&&!t.date){ui.open=t.id;setT(t.id,x=>x.bell=true,"Avís activat. Tria el dia de l'avís");setTimeout(()=>{const d=document.querySelector('.det input[type=date]');if(d){d.focus();try{d.showPicker()}catch(_){}}},50)}
+  else setT(t.id,x=>x.bell=on,on?"T'avisaré el "+fmtDate(t.date)+(t.time?" a les "+t.time:""):"Avís desactivat");
+  if(on)askNotif();
+}
+$("tform").onsubmit=e=>{e.preventDefault();const v=$("tin").value.trim();if(!v)return;
+  const t={id:uid(),text:v,done:false,prio:0,bell:false,date:null,time:null,month:null,year:null};
+  if(ui.filter==="dia")setDate(t,ui.cd);else if(ui.filter==="mes"){t.month=ui.cm;t.year=ui.cy}
+  change(()=>S.temes.push(t),"Tema afegit");$("tin").value=""};
+$("tfilter").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;const f=b.dataset.f;ui.filter=(f===ui.filter&&(f==="mes"||f==="dia"))?"tots":f;if(ui.filter!=="dia")ui.cd=null;renderT()};
+
+/* ---- calendari ---- */
+$("vt").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;ui.cal=b.dataset.v;showWin(ui.win);renderCal()};
+function renderCal(){
+  document.querySelectorAll("#vt .chip").forEach(b=>b.classList.toggle("on",b.dataset.v===ui.cal));
+  const box=$("calbox");
+  if(ui.cal==="any"){
+    box.innerHTML=`<div class="mhead"><button class="arrow" data-c="prev" aria-label="Any anterior">‹</button><b>${ui.cy}</b><button class="arrow" data-c="next" aria-label="Any següent">›</button></div><div class="cal">`+MES.map((m,i)=>{const its=S.temes.filter(t=>t.month===i&&t.year===ui.cy).sort(byPrio),open=its.filter(t=>!t.done).length;
+      return`<div class="cell ${i===THISM&&ui.cy===THIS?"now":""} ${ui.cm===i&&ui.filter==="mes"?"sel":""}" data-m="${i}" tabindex="0" role="button" aria-label="${m}: ${its.length} temes"><div class="mh"><span>${m}</span>${its.length?`<span class="n">${open||"✓"}</span>`:""}</div><ul>${its.slice(0,4).map(t=>`<li class="${t.done?"done":""}">${t.date?t.date.slice(8).replace(/^0/,"")+" · ":""}${esc(t.text)}</li>`).join("")}${its.length>4?`<li>i ${its.length-4} més…</li>`:""}</ul></div>`}).join("")+`</div>`;
+    $("calhint").textContent="Toca un mes per veure'l per dies. També hi pots arrossegar un tema.";
+  }else{
+    const y=ui.cy,m=ui.cm,first=new Date(y,m,1),start=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate(),td=TODAY();
+    let h=`<div class="mhead"><button class="arrow" data-c="prev" aria-label="Mes anterior">‹</button><b>${MES[m]} ${y}</b><button class="arrow" data-c="next" aria-label="Mes següent">›</button></div><div class="mgrid">`+["dl","dt","dc","dj","dv","ds","dg"].map(d=>`<div class="dow">${d}</div>`).join("");
+    for(let i=0;i<start;i++)h+=`<div class="day out"></div>`;
+    for(let d=1;d<=days;d++){const ds=y+"-"+pad(m+1)+"-"+pad(d),its=S.temes.filter(t=>t.date===ds).sort(byPrio);
+      h+=`<div class="day ${ds===td?"today":""} ${ui.cd===ds&&ui.filter==="dia"?"sel":""}" data-d="${ds}" tabindex="0" role="button" aria-label="${d} de ${MES[m]}: ${its.length} temes"><span class="dn">${d}</span>${its.slice(0,2).map(t=>`<span class="it p${t.prio||0} ${t.done?"done":""}">${t.bell?"• ":""}${esc(t.text)}</span>`).join("")}${its.length>2?`<span class="it">+${its.length-2}</span>`:""}${its.length?`<span class="dots">${its.map(()=>"<i></i>").join("").slice(0,60)}</span>`:""}</div>`}
+    box.innerHTML=h+`</div>`;
+    const nm=S.temes.filter(t=>t.month===m&&t.year===y&&!t.date).length;
+    $("calhint").textContent="Toca un dia per veure'n els temes o afegir-n'hi."+(nm?` Aquest mes també té ${nm} tema${nm>1?"s":""} sense dia concret.`:"");
+  }
+}
+$("calbox").addEventListener("click",e=>{const c=e.target.closest("[data-c]");
+  if(c){const dir=c.dataset.c==="next"?1:-1;if(ui.cal==="any")ui.cy+=dir;else{ui.cm+=dir;if(ui.cm<0){ui.cm=11;ui.cy--}if(ui.cm>11){ui.cm=0;ui.cy++}}renderT();return}
+  const m=e.target.closest("[data-m]");if(m){ui.cm=+m.dataset.m;ui.cal="mes";ui.filter="mes";renderT();return}
+  const d=e.target.closest("[data-d]");if(d){if(ui.filter==="dia"&&ui.cd===d.dataset.d){ui.filter="tots";ui.cd=null}else{ui.cd=d.dataset.d;ui.filter="dia"}renderT();if(innerWidth<860)$("tlist").scrollIntoView({behavior:"smooth",block:"center"})}});
+$("calbox").addEventListener("keydown",e=>{const c=e.target.closest("[data-m],[data-d]");if(c&&(e.key==="Enter"||e.key===" ")){e.preventDefault();c.click()}});
 let dragId=null;
 $("tlist").addEventListener("dragstart",e=>{const li=e.target.closest("li[data-id]");if(!li)return;dragId=li.dataset.id;li.classList.add("drag");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dragId)}catch(_){}});
 $("tlist").addEventListener("dragend",()=>{dragId=null;document.querySelectorAll(".drag,.over").forEach(x=>x.classList.remove("drag","over"))});
 function dropZone(el,sel,get){
   el.addEventListener("dragover",e=>{const z=e.target.closest(sel);if(!z||!dragId)return;e.preventDefault();document.querySelectorAll(".over").forEach(x=>x!==z&&x.classList.remove("over"));z.classList.add("over")});
   el.addEventListener("dragleave",e=>{const z=e.target.closest(sel);if(z&&!z.contains(e.relatedTarget))z.classList.remove("over")});
-  el.addEventListener("drop",e=>{const z=e.target.closest(sel);if(!z||!dragId)return;e.preventDefault();const id=dragId;dragId=null;assign(id,get(z))})}
-dropZone($("cal"),"[data-m]",z=>+z.dataset.m);dropZone($("unass"),"#unass",()=>null);
+  el.addEventListener("drop",e=>{const z=e.target.closest(sel);if(!z||!dragId)return;e.preventDefault();const id=dragId;dragId=null;get(z,id)})}
+dropZone($("calbox"),"[data-m],[data-d]",(z,id)=>{if(z.dataset.d)setT(id,t=>setDate(t,z.dataset.d),"Dia: "+fmtDate(z.dataset.d),true);else setT(id,t=>{t.date=null;t.time=null;t.month=+z.dataset.m;t.year=ui.cy},"Assignat a "+MES[+z.dataset.m],true)});
+dropZone($("unass"),"#unass",(z,id)=>setT(id,t=>{t.date=null;t.time=null;t.month=null;t.year=null},"Tret del calendari",true));
 
-function render(){renderP();renderT()}
+/* ---- avisos ---- */
+const NK=LS+".notified";
+function due(){return S.temes.filter(t=>t.bell&&!t.done&&t.date&&(t.date<TODAY()||(t.date===TODAY()&&(!t.time||t.time<=pad(new Date().getHours())+":"+pad(new Date().getMinutes()))))).sort(byPrio)}
+function checkAlerts(){
+  const D=due(),el=$("alerts");$("tb-t").textContent="Pendents"+(D.length?" · "+D.length+" avís"+(D.length>1?"os":""):"");
+  if(!D.length){el.classList.remove("show");el.innerHTML="";return}
+  el.classList.add("show");
+  el.innerHTML=`<h3>${IBELLF}<span>Tens ${D.length} avís${D.length>1?"os":""}</span></h3><ul>${D.map(t=>`<li>${esc(t.text)} <span class="${t.date<TODAY()?"late":""}">(${t.date<TODAY()?"endarrerit, "+fmtDate(t.date):"avui"+(t.time?" a les "+t.time:"")})</span></li>`).join("")}</ul><div class="row"><button class="sbtn" id="al-see">Mostra'ls</button>${("Notification" in window)&&Notification.permission==="default"?`<button class="sbtn" id="al-perm">Activa les notificacions</button>`:""}</div>`;
+  $("al-see").onclick=()=>{showWin("w-t");ui.filter="avisos";renderT();$("tlist").scrollIntoView({behavior:"smooth",block:"center"})};
+  if($("al-perm"))$("al-perm").onclick=askNotif;
+  notify(D);
+}
+async function askNotif(){try{if(!("Notification" in window)||Notification.permission!=="default")return;await Notification.requestPermission();checkAlerts()}catch(_){}}
+async function notify(D){
+  try{if(!("Notification" in window)||Notification.permission!=="granted")return;
+    let sent={};try{sent=JSON.parse(localStorage.getItem(NK)||"{}")}catch(_){}
+    const key=t=>t.id+"|"+t.date+"|"+(t.time||"");
+    for(const t of D){if(sent[key(t)])continue;sent[key(t)]=1;
+      const body=t.date<TODAY()?"Endarrerit des del "+fmtDate(t.date):"Avui"+(t.time?" a les "+t.time:"");
+      const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+      if(reg)reg.showNotification(t.text,{body,icon:"icon-192.png",tag:t.id});else new Notification(t.text,{body})}
+    localStorage.setItem(NK,JSON.stringify(sent));
+  }catch(_){}
+}
+setInterval(checkAlerts,60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkAlerts()});
+function ics(t){
+  const e=s=>String(s).replace(/[\\,;]/g,m=>"\\"+m).replace(/\n/g,"\\n"),d=t.date.replace(/-/g,""),st=new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
+  const when=t.time?`DTSTART:${d}T${t.time.replace(":","")}00\r\nDURATION:PT30M`:`DTSTART;VALUE=DATE:${d}`;
+  const trig=t.time?"-PT0M":"PT9H";
+  const txt=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//VitacoraGems//CA\r\nBEGIN:VEVENT\r\nUID:${t.id}@vitacoragems\r\nDTSTAMP:${st}\r\n${when}\r\nSUMMARY:${e(t.text)}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${e(t.text)}\r\nTRIGGER:${trig}\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`;
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/calendar"}));a.download="avis-"+d+".ics";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  toast("Obre el fitxer per afegir l'avís al calendari del mòbil");
+}
+
+function render(){renderP();renderT();checkAlerts()}
 showWin(ui.win);render();setSave("Les dades es desen només en aquest mòbil.");
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 $("exp").onclick=()=>{const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}),a=document.createElement("a"),d=new Date();a.href=URL.createObjectURL(blob);a.download="vitacoragems-"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Còpia exportada")};
