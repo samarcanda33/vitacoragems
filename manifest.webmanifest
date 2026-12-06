@@ -1,13 +1,13 @@
 {
   "name": "VitacoraGems",
   "short_name": "VitacoraGems",
-  "description": "Propòsits de cada any i temes pendents amb calendari, en una pantalla MS-DOS.",
+  "description": "Propòsits de cada any i temes pendents amb calendari.",
   "lang": "ca",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#1c1713",
-  "theme_color": "#1c1713",
+  "background_color": "#f5f4f0",
+  "theme_color": "#f5f4f0",
   "icons": [
     {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
