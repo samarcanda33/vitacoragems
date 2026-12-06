@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VitacoraGems</title>
+<title>BitacoraGems</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#2a2722">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="VitacoraGems">
+<meta name="apple-mobile-web-app-title" content="BitacoraGems">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -151,7 +151,7 @@ select.mes.set{background:var(--accs);border-color:transparent;color:var(--acc);
 <body>
 <div class="screen"><div class="wrap">
  <header>
-  <div class="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#39ff6a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>VitacoraGems</div>
+  <div class="brand"><span class="logo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#39ff6a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>BitacoraGems</div>
   <nav class="tabs" aria-label="Apartats"><button class="tab on" id="tb-p">Propòsits</button><button class="tab" id="tb-t">Pendents</button></nav>
  </header>
 
@@ -396,7 +396,7 @@ function ics(t){
   const e=s=>String(s).replace(/[\\,;]/g,m=>"\\"+m).replace(/\n/g,"\\n"),d=t.date.replace(/-/g,""),st=new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
   const when=t.time?`DTSTART:${d}T${t.time.replace(":","")}00\r\nDURATION:PT30M`:`DTSTART;VALUE=DATE:${d}`;
   const trig=t.time?"-PT0M":"PT9H";
-  const txt=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//VitacoraGems//CA\r\nBEGIN:VEVENT\r\nUID:${t.id}@vitacoragems\r\nDTSTAMP:${st}\r\n${when}\r\nSUMMARY:${e(t.text)}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${e(t.text)}\r\nTRIGGER:${trig}\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`;
+  const txt=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//BitacoraGems//CA\r\nBEGIN:VEVENT\r\nUID:${t.id}@bitacoragems\r\nDTSTAMP:${st}\r\n${when}\r\nSUMMARY:${e(t.text)}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${e(t.text)}\r\nTRIGGER:${trig}\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`;
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/calendar"}));a.download="avis-"+d+".ics";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
   toast("Obre el fitxer per afegir l'avís al calendari del mòbil");
 }
@@ -404,7 +404,7 @@ function ics(t){
 function render(){renderP();renderT();checkAlerts()}
 showWin(ui.win);render();setSave("Les dades es desen només en aquest mòbil.");
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-$("exp").onclick=()=>{const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}),a=document.createElement("a"),d=new Date();a.href=URL.createObjectURL(blob);a.download="vitacoragems-"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Còpia exportada")};
+$("exp").onclick=()=>{const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}),a=document.createElement("a"),d=new Date();a.href=URL.createObjectURL(blob);a.download="bitacoragems-"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Còpia exportada")};
 $("imp").onclick=()=>$("impf").click();
 $("impf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=clean(JSON.parse(await f.text()));if(!d.propos.length&&!d.temes.length)throw 0;change(()=>{S=d},"Còpia importada",true)}catch(_){toast("Aquest fitxer no és una còpia vàlida")}e.target.value=""};
 }

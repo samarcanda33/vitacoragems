@@ -1,4 +1,4 @@
-# VitacoraGems
+# BitacoraGems
 
 App personal de **propòsits de cada any** i **temes pendents** (llista + calendari de 12 mesos), amb un disseny clar i senzill.
 
