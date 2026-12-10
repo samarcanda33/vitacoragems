@@ -185,7 +185,10 @@ select.mes.set{background:var(--accs);border-color:transparent;color:var(--acc);
   </div>
  </section>
 
- <div class="foot"><span id="sv">—</span><button class="lk" id="exp">Exporta una còpia</button><button class="lk" id="imp">Importa una còpia</button><input type="file" id="impf" accept="application/json,.json" hidden></div>
+ <div class="foot"><span id="sv">—</span><button class="lk" id="snd"></button><button class="lk" id="allics">Posa tots els avisos al calendari</button>
+<button class="lk" id="exp">Exporta una còpia</button>
+<button class="lk" id="imp">Importa una còpia</button>
+<input type="file" id="impf" accept="application/json,.json" hidden></div>
 </div>
 </div><span class="led" aria-hidden="true"></span>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="tundo">Desfés</button></div>
@@ -300,7 +303,7 @@ function detail(t){
   <div class="r"><label>Prioritat<div class="seg">${[3,2,1,0].map(p=>`<button data-a="setprio" data-p="${p}" class="${(t.prio||0)===p?"on":""}">${p?PRIO[p]:"Cap"}</button>`).join("")}</div></label></div>
   <div class="r"><label>Dia concret<input type="date" data-a="date" value="${t.date||""}"></label><label>Hora<input type="time" data-a="time" value="${t.time||""}" ${t.date?"":"disabled"}></label><label>O només el mes<select data-a="month">${monthOpts(t)}</select></label></div>
   <label class="sw"><input type="checkbox" data-a="bellchk" ${t.bell?"checked":""}> Avisa'm${t.date?" el "+fmtDate(t.date)+(t.time?" a les "+t.time:""):" (posa-hi un dia)"}</label>
-  <div class="acts"><button class="sbtn" data-a="edit">Canvia el text</button>${PWA&&t.date?`<button class="sbtn" data-a="ics">Afegeix al calendari del mòbil</button>`:""}<button class="sbtn red" data-a="del">Esborra</button><button class="sbtn" data-a="open">Tanca</button></div></div>`;
+  <div class="acts"><button class="sbtn" data-a="edit">Canvia el text</button>${PWA&&t.date?`<button class="sbtn" data-a="ics">Afegeix al calendari del mòbil</button>`:""}<button class="sbtn red" data-a="del">Esborra</button><button class="sbtn" data-a="open">Tanca</button></div>${PWA&&t.bell&&t.date?`<p class="hint" style="margin:0">Amb l'app oberta sentiràs un so i veuràs l'avís. Perquè soni segur encara que la tinguis tancada, toca «Afegeix al calendari del mòbil».</p>`:""}</div>`;
 }
 const setT=(id,fn,msg,u)=>change(()=>{const t=S.temes.find(x=>x.id===id);if(t)fn(t)},msg,u);
 function setDate(t,v){t.date=v||null;if(v){const[y,m]=v.split("-").map(Number);t.year=y;t.month=m-1}else t.time=null}
@@ -371,39 +374,76 @@ const NK=LS+".notified";
 function due(){return S.temes.filter(t=>t.bell&&!t.done&&t.date&&(t.date<TODAY()||(t.date===TODAY()&&(!t.time||t.time<=pad(new Date().getHours())+":"+pad(new Date().getMinutes()))))).sort(byPrio)}
 function checkAlerts(){
   const D=due(),el=$("alerts");$("tb-t").textContent="Pendents"+(D.length?" · "+D.length+" avís"+(D.length>1?"os":""):"");
-  if(!D.length){el.classList.remove("show");el.innerHTML="";return}
+  if(!D.length){el.classList.remove("show");el.innerHTML="";notify(D);return}
   el.classList.add("show");
   el.innerHTML=`<h3>${IBELLF}<span>Tens ${D.length} avís${D.length>1?"os":""}</span></h3><ul>${D.map(t=>`<li>${esc(t.text)} <span class="${t.date<TODAY()?"late":""}">(${t.date<TODAY()?"endarrerit, "+fmtDate(t.date):"avui"+(t.time?" a les "+t.time:"")})</span></li>`).join("")}</ul><div class="row"><button class="sbtn" id="al-see">Mostra'ls</button>${("Notification" in window)&&Notification.permission==="default"?`<button class="sbtn" id="al-perm">Activa les notificacions</button>`:""}</div>`;
   $("al-see").onclick=()=>{showWin("w-t");ui.filter="avisos";renderT();$("tlist").scrollIntoView({behavior:"smooth",block:"center"})};
   if($("al-perm"))$("al-perm").onclick=askNotif;
   notify(D);
 }
-async function askNotif(){try{if(!("Notification" in window)||Notification.permission!=="default")return;await Notification.requestPermission();checkAlerts()}catch(_){}}
+async function askNotif(){try{if(!("Notification" in window)||Notification.permission!=="default")return;const r=await Notification.requestPermission();if(r==="granted"&&PWA)regPeriodic();checkAlerts()}catch(_){}}
+/* so retro (com un PC antic) */
+const SK=LS+".so";let AC=null,pendBeep=false;
+const sndOn=()=>localStorage.getItem(SK)!=="0";
+function unlockAudio(){try{if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(A)AC=new A()}if(AC&&AC.state!=="running")AC.resume()}catch(_){}}
+for(const ev of["pointerdown","touchend","keydown"])document.addEventListener(ev,()=>{unlockAudio();if(pendBeep){pendBeep=false;setTimeout(beep,60)}},true);
+function beep(force){
+  if(!force&&!sndOn())return;unlockAudio();
+  if(!AC||AC.state!=="running"){pendBeep=true;return}
+  const t0=AC.currentTime+.02;
+  [[880,0],[660,.16],[880,.32],[1320,.48],[880,.9],[660,1.06],[880,1.22],[1320,1.38]].forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+d);g.gain.exponentialRampToValueAtTime(.09,t0+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+d+.14);o.connect(g).connect(AC.destination);o.start(t0+d);o.stop(t0+d+.15)});
+  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(_){}
+}
+function sndBtn(){$("snd").textContent="So dels avisos: "+(sndOn()?"sí":"no")}
+$("snd").onclick=()=>{const on=!sndOn();localStorage.setItem(SK,on?"1":"0");sndBtn();if(on){beep(true);toast("So activat: així sonarà un avís")}else toast("So dels avisos desactivat")};
+sndBtn();
+const okey=t=>t.id+"|"+t.date+"|"+(t.time||"");
+async function loadSent(){
+  let sent={};try{sent=JSON.parse(localStorage.getItem(NK)||"{}")}catch(_){}
+  if(PWA&&"caches" in window)try{const r=await(await caches.open(DC)).match("avisos-sent");if(r)Object.assign(sent,await r.json())}catch(_){}
+  return sent}
+async function saveSent(sent){
+  const keep={};for(const t of S.temes)if(t.bell&&t.date&&sent[okey(t)])keep[okey(t)]=1;
+  try{localStorage.setItem(NK,JSON.stringify(keep))}catch(_){}
+  if(PWA&&"caches" in window)try{const c=await caches.open(DC),J=x=>new Response(JSON.stringify(x),{headers:{"content-type":"application/json"}});
+    await c.put("avisos-sent",J(keep));
+    await c.put("avisos",J(S.temes.filter(t=>t.bell&&!t.done&&t.date).map(t=>({id:t.id,text:t.text,date:t.date,time:t.time||""}))))}catch(_){}
+}
+const DC="bitacoragems-data";let busy=false,redo=null;
 async function notify(D){
-  try{if(!("Notification" in window)||Notification.permission!=="granted")return;
-    let sent={};try{sent=JSON.parse(localStorage.getItem(NK)||"{}")}catch(_){}
-    const key=t=>t.id+"|"+t.date+"|"+(t.time||"");
-    for(const t of D){if(sent[key(t)])continue;sent[key(t)]=1;
+  if(busy){redo=D;return}busy=true;
+  try{const sent=await loadSent();let fresh=0;
+    const can=("Notification" in window)&&Notification.permission==="granted";
+    const reg=can&&navigator.serviceWorker&&await(PWA?Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),4000))]):navigator.serviceWorker.getRegistration());
+    for(const t of D){if(sent[okey(t)])continue;sent[okey(t)]=1;fresh++;
+      if(!can)continue;
       const body=t.date<TODAY()?"Endarrerit des del "+fmtDate(t.date):"Avui"+(t.time?" a les "+t.time:"");
-      const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
-      if(reg)reg.showNotification(t.text,{body,icon:"icon-192.png",tag:t.id});else new Notification(t.text,{body})}
-    localStorage.setItem(NK,JSON.stringify(sent));
+      try{if(reg)await reg.showNotification(t.text,{body,icon:"icon-192.png",badge:"icon-192.png",tag:t.id,vibrate:[200,100,200,100,300]});else new Notification(t.text,{body})}catch(_){}}
+    if(fresh)beep();
+    await saveSent(sent);
   }catch(_){}
+  busy=false;if(redo){const r=redo;redo=null;notify(due())}
 }
 setInterval(checkAlerts,60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkAlerts()});
-function ics(t){
+function icsEv(t){
   const e=s=>String(s).replace(/[\\,;]/g,m=>"\\"+m).replace(/\n/g,"\\n"),d=t.date.replace(/-/g,""),st=new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
   const when=t.time?`DTSTART:${d}T${t.time.replace(":","")}00\r\nDURATION:PT30M`:`DTSTART;VALUE=DATE:${d}`;
   const trig=t.time?"-PT0M":"PT9H";
-  const txt=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//BitacoraGems//CA\r\nBEGIN:VEVENT\r\nUID:${t.id}@bitacoragems\r\nDTSTAMP:${st}\r\n${when}\r\nSUMMARY:${e(t.text)}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${e(t.text)}\r\nTRIGGER:${trig}\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`;
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/calendar"}));a.download="avis-"+d+".ics";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
-  toast("Obre el fitxer per afegir l'avís al calendari del mòbil");
+  return`BEGIN:VEVENT\r\nUID:${t.id}@bitacoragems\r\nDTSTAMP:${st}\r\n${when}\r\nSUMMARY:${e(t.text)}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${e(t.text)}\r\nTRIGGER:${trig}\r\nEND:VALARM\r\nEND:VEVENT\r\n`}
+function ics(t){
+  const L=t?[t]:S.temes.filter(x=>x.bell&&!x.done&&x.date&&x.date>=TODAY());
+  if(!L.length){toast("No tens cap avís amb dia per endavant");return}
+  const txt=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//BitacoraGems//CA\r\n${L.map(icsEv).join("")}END:VCALENDAR\r\n`;
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/calendar"}));a.download=t?"avis-"+t.date.replace(/-/g,"")+".ics":"avisos-bitacoragems.ics";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  toast(t?"Obre el fitxer per afegir l'avís al calendari del mòbil":"Obre el fitxer per afegir "+L.length+" avís"+(L.length>1?"os":"")+" al calendari del mòbil");
 }
+async function regPeriodic(){try{const reg=await navigator.serviceWorker.ready;if(!reg.periodicSync)return;const p=await navigator.permissions.query({name:"periodic-background-sync"});if(p.state!=="granted")return;await reg.periodicSync.register("avisos",{minInterval:3600000})}catch(_){}}
 
 function render(){renderP();renderT();checkAlerts()}
 showWin(ui.win);render();setSave("Les dades es desen només en aquest mòbil.");
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(()=>{if(("Notification" in window)&&Notification.permission==="granted")regPeriodic()}).catch(()=>{});
+$("allics").onclick=()=>ics();
 $("exp").onclick=()=>{const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}),a=document.createElement("a"),d=new Date();a.href=URL.createObjectURL(blob);a.download="bitacoragems-"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Còpia exportada")};
 $("imp").onclick=()=>$("impf").click();
 $("impf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=clean(JSON.parse(await f.text()));if(!d.propos.length&&!d.temes.length)throw 0;change(()=>{S=d},"Còpia importada",true)}catch(_){toast("Aquest fitxer no és una còpia vàlida")}e.target.value=""};
