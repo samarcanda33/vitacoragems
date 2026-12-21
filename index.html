@@ -93,6 +93,18 @@ select.mes.set{background:var(--accs);border-color:transparent;color:var(--acc);
 .foot{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;color:var(--mute);font-size:14px;margin-top:22px}
 .foot .lk{border:0;background:none;color:var(--acc);font-weight:600;padding:6px 4px;min-height:36px}
 .toast{text-shadow:none;position:fixed;left:50%;bottom:22px;transform:translate(-50%,40px);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 10px 10px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);max-width:calc(100vw - 28px);z-index:9}
+dialog.sync{background:var(--card);color:var(--ink);border:1px solid var(--acc);border-radius:18px;padding:22px;max-width:min(460px,calc(100vw - 28px));box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
+dialog.sync::backdrop{background:rgba(0,0,0,.55)}
+dialog.sync h2{margin-bottom:10px}
+dialog.sync p,dialog.sync ol{margin:0 0 12px;font-size:14px;color:var(--ink)}
+dialog.sync ol{padding-left:20px}dialog.sync li{margin-bottom:6px}
+dialog.sync a{color:var(--acc);font-weight:600}
+dialog.sync .muted{color:var(--mute)}
+dialog.sync input{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--bg);color:var(--ink);caret-color:var(--acc);border-radius:12px;padding:12px 14px;font:16px "IBM Plex Mono",monospace;min-height:48px;margin-bottom:12px}
+dialog.sync input:focus{outline:none;border-color:var(--acc)}
+dialog.sync .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+dialog.sync .ghost{border:1px solid var(--line);background:none;color:var(--ink);border-radius:12px;padding:0 16px;min-height:48px;font-weight:600}
+dialog.sync .err{color:var(--red);font-weight:600}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{border:0;background:none;color:var(--acc);font-weight:700;padding:6px 8px;min-height:36px}
 :root .toast button{color:#0a7a30}
@@ -185,7 +197,11 @@ select.mes.set{background:var(--accs);border-color:transparent;color:var(--acc);
   </div>
  </section>
 
- <div class="foot"><span id="sv">—</span><button class="lk" id="exp">Exporta una còpia</button><button class="lk" id="imp">Importa una còpia</button><input type="file" id="impf" accept="application/json,.json" hidden></div>
+ <div class="foot"><span id="sv">—</span><button class="lk" id="snd"></button><button class="lk" id="syn">Sincronitza amb altres aparells</button>
+<button class="lk" id="allics">Posa tots els avisos al calendari</button>
+<button class="lk" id="exp">Exporta una còpia</button>
+<button class="lk" id="imp">Importa una còpia</button>
+<input type="file" id="impf" accept="application/json,.json" hidden></div>
 </div>
 </div><span class="led" aria-hidden="true"></span>
 <div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="tundo">Desfés</button></div>
@@ -207,13 +223,30 @@ let ui={py:THIS,cy:THIS,cm:THISM,cd:null,filter:"tots",win:"w-p",cal:"mes",open:
 let hist=[],dbDoc=null,dirty=false,saving=false,again=false,timer=null,tt=null;
 try{const l=JSON.parse(localStorage.getItem(LS)||"null");if(l&&Array.isArray(l.propos))S=l;const u=JSON.parse(localStorage.getItem(LS+".ui")||"null");if(u){ui.win=u.win||ui.win;ui.cal=u.cal||ui.cal}}catch(e){}
 
-const clean=d=>({propos:Array.isArray(d&&d.propos)?d.propos:[],temes:Array.isArray(d&&d.temes)?d.temes:[]});
+const clean=d=>({propos:Array.isArray(d&&d.propos)?d.propos:[],temes:Array.isArray(d&&d.temes)?d.temes:[],del:d&&d.del&&typeof d.del==="object"&&!Array.isArray(d.del)?d.del:{}});
+/* Each item carries m (last change, ms) and S.del keeps deleted ids with their time, so two devices can be merged item by item */
+let snapMap=null,onCommit=null;
+const itemKey=it=>{const{m,...r}=it;return JSON.stringify(r)};
+function stamp(){
+  const t=Date.now(),mp=new Map();
+  if(!S.del||typeof S.del!=="object"||Array.isArray(S.del))S.del={};
+  for(const k of["propos","temes"])for(const it of S[k]){
+    if(!it.id)it.id=uid();
+    const key=k+":"+it.id,v=itemKey(it);mp.set(key,v);
+    if(!snapMap){if(it.m==null)it.m=0}
+    else if(snapMap.get(key)!==v){it.m=t;delete S.del[key]}
+  }
+  if(snapMap)for(const key of snapMap.keys())if(!mp.has(key))S.del[key]=t;
+  snapMap=mp;
+}
 const setSave=t=>$("sv").textContent=t;
 function toast(msg,undoable){$("tmsg").textContent=msg;$("tundo").style.display=undoable?"":"none";$("toast").classList.add("show");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("show"),undoable?6000:2500)}
 function commit(msg,undoable){
+  stamp();
   try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}
   if(msg)toast(msg,undoable);
   render();
+  if(onCommit)onCommit();
   if(dbDoc){dirty=true;setSave("Desant…");clearTimeout(timer);timer=setTimeout(flush,500)}
 }
 async function flush(){
@@ -300,7 +333,7 @@ function detail(t){
   <div class="r"><label>Prioritat<div class="seg">${[3,2,1,0].map(p=>`<button data-a="setprio" data-p="${p}" class="${(t.prio||0)===p?"on":""}">${p?PRIO[p]:"Cap"}</button>`).join("")}</div></label></div>
   <div class="r"><label>Dia concret<input type="date" data-a="date" value="${t.date||""}"></label><label>Hora<input type="time" data-a="time" value="${t.time||""}" ${t.date?"":"disabled"}></label><label>O només el mes<select data-a="month">${monthOpts(t)}</select></label></div>
   <label class="sw"><input type="checkbox" data-a="bellchk" ${t.bell?"checked":""}> Avisa'm${t.date?" el "+fmtDate(t.date)+(t.time?" a les "+t.time:""):" (posa-hi un dia)"}</label>
-  <div class="acts"><button class="sbtn" data-a="edit">Canvia el text</button>${PWA&&t.date?`<button class="sbtn" data-a="ics">Afegeix al calendari del mòbil</button>`:""}<button class="sbtn red" data-a="del">Esborra</button><button class="sbtn" data-a="open">Tanca</button></div></div>`;
+  <div class="acts"><button class="sbtn" data-a="edit">Canvia el text</button>${PWA&&t.date?`<button class="sbtn" data-a="ics">Afegeix al calendari del mòbil</button>`:""}<button class="sbtn red" data-a="del">Esborra</button><button class="sbtn" data-a="open">Tanca</button></div>${PWA&&t.bell&&t.date?`<p class="hint" style="margin:0">Amb l'app oberta sentiràs un so i veuràs l'avís. Perquè soni segur encara que la tinguis tancada, toca «Afegeix al calendari del mòbil».</p>`:""}</div>`;
 }
 const setT=(id,fn,msg,u)=>change(()=>{const t=S.temes.find(x=>x.id===id);if(t)fn(t)},msg,u);
 function setDate(t,v){t.date=v||null;if(v){const[y,m]=v.split("-").map(Number);t.year=y;t.month=m-1}else t.time=null}
@@ -371,42 +404,186 @@ const NK=LS+".notified";
 function due(){return S.temes.filter(t=>t.bell&&!t.done&&t.date&&(t.date<TODAY()||(t.date===TODAY()&&(!t.time||t.time<=pad(new Date().getHours())+":"+pad(new Date().getMinutes()))))).sort(byPrio)}
 function checkAlerts(){
   const D=due(),el=$("alerts");$("tb-t").textContent="Pendents"+(D.length?" · "+D.length+" avís"+(D.length>1?"os":""):"");
-  if(!D.length){el.classList.remove("show");el.innerHTML="";return}
+  if(!D.length){el.classList.remove("show");el.innerHTML="";notify(D);return}
   el.classList.add("show");
   el.innerHTML=`<h3>${IBELLF}<span>Tens ${D.length} avís${D.length>1?"os":""}</span></h3><ul>${D.map(t=>`<li>${esc(t.text)} <span class="${t.date<TODAY()?"late":""}">(${t.date<TODAY()?"endarrerit, "+fmtDate(t.date):"avui"+(t.time?" a les "+t.time:"")})</span></li>`).join("")}</ul><div class="row"><button class="sbtn" id="al-see">Mostra'ls</button>${("Notification" in window)&&Notification.permission==="default"?`<button class="sbtn" id="al-perm">Activa les notificacions</button>`:""}</div>`;
   $("al-see").onclick=()=>{showWin("w-t");ui.filter="avisos";renderT();$("tlist").scrollIntoView({behavior:"smooth",block:"center"})};
   if($("al-perm"))$("al-perm").onclick=askNotif;
   notify(D);
 }
-async function askNotif(){try{if(!("Notification" in window)||Notification.permission!=="default")return;await Notification.requestPermission();checkAlerts()}catch(_){}}
+async function askNotif(){try{if(!("Notification" in window)||Notification.permission!=="default")return;const r=await Notification.requestPermission();if(r==="granted"&&PWA)regPeriodic();checkAlerts()}catch(_){}}
+/* so retro (com un PC antic) */
+const SK=LS+".so";let AC=null,pendBeep=false;
+const sndOn=()=>localStorage.getItem(SK)!=="0";
+function unlockAudio(){try{if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(A)AC=new A()}if(AC&&AC.state!=="running")AC.resume()}catch(_){}}
+for(const ev of["pointerdown","touchend","keydown"])document.addEventListener(ev,()=>{unlockAudio();if(pendBeep){pendBeep=false;setTimeout(beep,60)}},true);
+function beep(force){
+  if(!force&&!sndOn())return;unlockAudio();
+  if(!AC||AC.state!=="running"){pendBeep=true;return}
+  const t0=AC.currentTime+.02;
+  [[880,0],[660,.16],[880,.32],[1320,.48],[880,.9],[660,1.06],[880,1.22],[1320,1.38]].forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+d);g.gain.exponentialRampToValueAtTime(.09,t0+d+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+d+.14);o.connect(g).connect(AC.destination);o.start(t0+d);o.stop(t0+d+.15)});
+  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(_){}
+}
+function sndBtn(){$("snd").textContent="So dels avisos: "+(sndOn()?"sí":"no")}
+$("snd").onclick=()=>{const on=!sndOn();localStorage.setItem(SK,on?"1":"0");sndBtn();if(on){beep(true);toast("So activat: així sonarà un avís")}else toast("So dels avisos desactivat")};
+sndBtn();
+const okey=t=>t.id+"|"+t.date+"|"+(t.time||"");
+async function loadSent(){
+  let sent={};try{sent=JSON.parse(localStorage.getItem(NK)||"{}")}catch(_){}
+  if(PWA&&"caches" in window)try{const r=await(await caches.open(DC)).match("avisos-sent");if(r)Object.assign(sent,await r.json())}catch(_){}
+  return sent}
+async function saveSent(sent){
+  const keep={};for(const t of S.temes)if(t.bell&&t.date&&sent[okey(t)])keep[okey(t)]=1;
+  try{localStorage.setItem(NK,JSON.stringify(keep))}catch(_){}
+  if(PWA&&"caches" in window)try{const c=await caches.open(DC),J=x=>new Response(JSON.stringify(x),{headers:{"content-type":"application/json"}});
+    await c.put("avisos-sent",J(keep));
+    await c.put("avisos",J(S.temes.filter(t=>t.bell&&!t.done&&t.date).map(t=>({id:t.id,text:t.text,date:t.date,time:t.time||""}))))}catch(_){}
+}
+const DC="bitacoragems-data";let busy=false,redo=null;
 async function notify(D){
-  try{if(!("Notification" in window)||Notification.permission!=="granted")return;
-    let sent={};try{sent=JSON.parse(localStorage.getItem(NK)||"{}")}catch(_){}
-    const key=t=>t.id+"|"+t.date+"|"+(t.time||"");
-    for(const t of D){if(sent[key(t)])continue;sent[key(t)]=1;
+  if(busy){redo=D;return}busy=true;
+  try{const sent=await loadSent();let fresh=0;
+    const can=("Notification" in window)&&Notification.permission==="granted";
+    const reg=can&&navigator.serviceWorker&&await(PWA?Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),4000))]):navigator.serviceWorker.getRegistration());
+    for(const t of D){if(sent[okey(t)])continue;sent[okey(t)]=1;fresh++;
+      if(!can)continue;
       const body=t.date<TODAY()?"Endarrerit des del "+fmtDate(t.date):"Avui"+(t.time?" a les "+t.time:"");
-      const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
-      if(reg)reg.showNotification(t.text,{body,icon:"icon-192.png",tag:t.id});else new Notification(t.text,{body})}
-    localStorage.setItem(NK,JSON.stringify(sent));
+      try{if(reg)await reg.showNotification(t.text,{body,icon:"icon-192.png",badge:"icon-192.png",tag:t.id,vibrate:[200,100,200,100,300]});else new Notification(t.text,{body})}catch(_){}}
+    if(fresh)beep();
+    await saveSent(sent);
   }catch(_){}
+  busy=false;if(redo){const r=redo;redo=null;notify(due())}
 }
 setInterval(checkAlerts,60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)checkAlerts()});
-function ics(t){
+function icsEv(t){
   const e=s=>String(s).replace(/[\\,;]/g,m=>"\\"+m).replace(/\n/g,"\\n"),d=t.date.replace(/-/g,""),st=new Date().toISOString().replace(/[-:]/g,"").split(".")[0]+"Z";
   const when=t.time?`DTSTART:${d}T${t.time.replace(":","")}00\r\nDURATION:PT30M`:`DTSTART;VALUE=DATE:${d}`;
   const trig=t.time?"-PT0M":"PT9H";
-  const txt=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//BitacoraGems//CA\r\nBEGIN:VEVENT\r\nUID:${t.id}@bitacoragems\r\nDTSTAMP:${st}\r\n${when}\r\nSUMMARY:${e(t.text)}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${e(t.text)}\r\nTRIGGER:${trig}\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n`;
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/calendar"}));a.download="avis-"+d+".ics";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
-  toast("Obre el fitxer per afegir l'avís al calendari del mòbil");
+  return`BEGIN:VEVENT\r\nUID:${t.id}@bitacoragems\r\nDTSTAMP:${st}\r\n${when}\r\nSUMMARY:${e(t.text)}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:${e(t.text)}\r\nTRIGGER:${trig}\r\nEND:VALARM\r\nEND:VEVENT\r\n`}
+function ics(t){
+  const L=t?[t]:S.temes.filter(x=>x.bell&&!x.done&&x.date&&x.date>=TODAY());
+  if(!L.length){toast("No tens cap avís amb dia per endavant");return}
+  const txt=`BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//BitacoraGems//CA\r\n${L.map(icsEv).join("")}END:VCALENDAR\r\n`;
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/calendar"}));a.download=t?"avis-"+t.date.replace(/-/g,"")+".ics":"avisos-bitacoragems.ics";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+  toast(t?"Obre el fitxer per afegir l'avís al calendari del mòbil":"Obre el fitxer per afegir "+L.length+" avís"+(L.length>1?"os":"")+" al calendari del mòbil");
 }
+async function regPeriodic(){try{const reg=await navigator.serviceWorker.ready;if(!reg.periodicSync)return;const p=await navigator.permissions.query({name:"periodic-background-sync"});if(p.state!=="granted")return;await reg.periodicSync.register("avisos",{minInterval:3600000})}catch(_){}}
 
 function render(){renderP();renderT();checkAlerts()}
-showWin(ui.win);render();setSave("Les dades es desen només en aquest mòbil.");
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+showWin(ui.win);stamp();render();if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").then(()=>{if(("Notification" in window)&&Notification.permission==="granted")regPeriodic()}).catch(()=>{});
+$("allics").onclick=()=>ics();
 $("exp").onclick=()=>{const blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"}),a=document.createElement("a"),d=new Date();a.href=URL.createObjectURL(blob);a.download="bitacoragems-"+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast("Còpia exportada")};
 $("imp").onclick=()=>$("impf").click();
 $("impf").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=clean(JSON.parse(await f.text()));if(!d.propos.length&&!d.temes.length)throw 0;change(()=>{S=d},"Còpia importada",true)}catch(_){toast("Aquest fitxer no és una còpia vàlida")}e.target.value=""};
+/* ---- sincronització entre aparells: una nota privada (gist) al compte de GitHub ---- */
+const SY=LS+".sync",FN="bitacoragems.json",GH="https://api.github.com";
+const TOKURL="https://github.com/settings/tokens/new?scopes=gist&description=BitacoraGems";
+let cfg={};try{cfg=JSON.parse(localStorage.getItem(SY)||"{}")||{}}catch(_){}
+const saveCfg=()=>{try{localStorage.setItem(SY,JSON.stringify(cfg))}catch(_){}};
+const linked=()=>!!(cfg.token&&cfg.gist);
+const hm=d=>pad(d.getHours())+":"+pad(d.getMinutes());
+async function gh(path,opt){
+  const r=await fetch(GH+path,Object.assign({cache:"no-store"},opt||{},{headers:{Authorization:"Bearer "+cfg.token,Accept:"application/vnd.github+json","Content-Type":"application/json"}}));
+  if(!r.ok)throw{code:r.status};
+  return r.json();
+}
+function merge(a,b){
+  const del=Object.assign({},b.del);
+  for(const[k,v]of Object.entries(a.del||{}))if(!(del[k]>=v))del[k]=v;
+  const out={propos:[],temes:[],del:{}};
+  for(const k of["propos","temes"]){
+    const mp=new Map();
+    for(const it of b[k])if(it&&it.id)mp.set(it.id,it);
+    for(const it of a[k]){if(!it||!it.id)continue;const o=mp.get(it.id);if(!o||(it.m||0)>(o.m||0))mp.set(it.id,it)}
+    for(const it of mp.values()){const t=del[k+":"+it.id];if(t!=null&&t>=(it.m||0))continue;out[k].push(it)}
+  }
+  const lim=Date.now()-120*864e5;
+  for(const[k,v]of Object.entries(del))if(v>lim)out.del[k]=v;
+  return out;
+}
+let syncing=false,syncAgain=false,kick=null;
+async function syncNow(){
+  if(!linked())return;
+  if(syncing){syncAgain=true;return}
+  syncing=true;
+  try{
+    const g=await gh("/gists/"+cfg.gist),f=g.files&&g.files[FN];
+    let remote={propos:[],temes:[],del:{}};
+    if(f){let txt=f.content;if(f.truncated)txt=await(await fetch(f.raw_url,{cache:"no-store"})).text();try{remote=clean(JSON.parse(txt))}catch(_){}}
+    stamp();
+    const merged=merge(clean(S),remote),mj=JSON.stringify(merged);
+    if(mj!==JSON.stringify(clean(S))){
+      S=merged;snapMap=null;stamp();hist.length=0;
+      try{localStorage.setItem(LS,JSON.stringify(S))}catch(_){}
+      render();
+    }
+    if(!f||mj!==JSON.stringify(remote))await gh("/gists/"+cfg.gist,{method:"PATCH",body:JSON.stringify({files:{[FN]:{content:mj}}})});
+    cfg.last=Date.now();cfg.err="";saveCfg();
+    setSave("Sincronitzat a les "+hm(new Date()));
+  }catch(e){
+    const c=e&&e.code;
+    cfg.err=c===401?"La clau ja no és vàlida. Torna a connectar.":c===404?"No es troba la nota de GitHub on es desen les dades.":"";saveCfg();
+    setSave(cfg.err?"Sincronització aturada: "+cfg.err:"Sense connexió. Desat en aquest aparell; es sincronitzarà més tard.");
+  }
+  syncing=false;
+  if(syncAgain){syncAgain=false;syncNow()}
+  if($("dsync").open)drawSync();
+}
+onCommit=()=>{if(!linked())return;setSave("Desat. Sincronitzant…");clearTimeout(kick);kick=setTimeout(syncNow,1200)};
+async function connect(tok){
+  const old=cfg;cfg={token:tok};
+  try{
+    const gs=await gh("/gists?per_page=100");
+    let g=gs.find(x=>x.files&&x.files[FN]);
+    if(!g){stamp();g=await gh("/gists",{method:"POST",body:JSON.stringify({description:"BitacoraGems: dades de l'app (no l'esborris)",public:false,files:{[FN]:{content:JSON.stringify(clean(S))}}})})}
+    cfg.gist=g.id;saveCfg();
+    await syncNow();
+    return "";
+  }catch(e){
+    cfg=old;
+    const c=e&&e.code;
+    return c===401?"GitHub no accepta aquesta clau. Revisa que l'hagis copiat sencera.":(c===403||c===404)?"La clau no té el permís «gist». Crea'n una altra marcant «gist».":"No s'ha pogut connectar amb GitHub. Comprova la connexió a internet.";
+  }
+}
+const dlg=document.createElement("dialog");dlg.id="dsync";dlg.className="sync";document.body.appendChild(dlg);
+function drawSync(msg){
+  if(linked()){
+    dlg.innerHTML=`<h2>Sincronització</h2>
+<p>Aquest aparell està connectat. Els canvis es comparteixen sols amb els altres aparells connectats (el mòbil, l'ordinador…).</p>
+<p class="muted">${cfg.last?"Última sincronització: "+new Date(cfg.last).toLocaleString("ca-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"Encara no s'ha sincronitzat."}</p>
+${cfg.err?`<p class="err">${esc(cfg.err)}</p>`:""}
+<div class="row"><button class="ghost" data-a="off">Desconnecta</button><button class="ghost" data-a="close">Tanca</button><button class="btn" data-a="now">Sincronitza ara</button></div>`;
+  }else{
+    dlg.innerHTML=`<h2>Sincronitza amb altres aparells</h2>
+<p>Per tenir les mateixes dades al mòbil i a l'ordinador, l'app les guarda en una nota privada del teu compte de GitHub. Cal fer-ho un cop a cada aparell.</p>
+<ol><li><a href="${TOKURL}" target="_blank" rel="noopener">Obre GitHub per crear una clau</a> (entra amb el teu compte).</li>
+<li>A «Expiration» tria <b>No expiration</b>. Deixa marcat només <b>gist</b>.</li>
+<li>Prem <b>Generate token</b> i copia la clau (comença per <b>ghp_</b>).</li>
+<li>Enganxa-la aquí. Pots fer servir la mateixa clau a tots els aparells.</li></ol>
+<input id="stok" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_…" aria-label="Clau de GitHub">
+${msg?`<p class="err">${esc(msg)}</p>`:""}
+<div class="row"><button class="ghost" data-a="close">Ara no</button><button class="btn" data-a="go">Connecta</button></div>`;
+  }
+}
+dlg.onclick=async e=>{
+  if(e.target===dlg){dlg.close();return}
+  const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;
+  if(a==="close")dlg.close();
+  else if(a==="now"){b.disabled=true;b.textContent="Sincronitzant…";await syncNow()}
+  else if(a==="off"){cfg={};saveCfg();setSave("Desat només en aquest aparell");drawSync();toast("Aquest aparell ja no se sincronitza")}
+  else if(a==="go"){
+    const tok=$("stok").value.trim();if(!tok){drawSync("Primer enganxa la clau.");return}
+    b.disabled=true;b.textContent="Connectant…";
+    const err=await connect(tok);
+    if(err)drawSync(err);else{dlg.close();toast("Sincronització activada")}
+  }
+};
+$("syn").onclick=()=>{drawSync();dlg.showModal()};
+if(linked()){setSave("Sincronitzant…");syncNow()}else setSave("Desat només en aquest aparell");
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncNow()});
+addEventListener("online",()=>syncNow());
+setInterval(()=>{if(document.visibilityState==="visible")syncNow()},60000);
 }
 </script>
 </body>

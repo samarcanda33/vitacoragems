@@ -11,7 +11,16 @@ App personal de **propòsits de cada any** i **temes pendents** (llista + calend
 
 ## On es desen les dades
 
-Les dades es queden **només al teu mòbil** (no s'envien enlloc). Fes servir **Exporta una còpia** de tant en tant per guardar un fitxer de còpia, i **Importa una còpia** per recuperar-la o passar-la a un altre dispositiu.
+Les dades es desen a cada aparell. Per tenir-les iguals al mòbil i a l'ordinador, toca **Sincronitza amb altres aparells** (a baix de tot) a cada aparell i enganxa-hi una clau de GitHub amb només el permís *gist*. L'app guarda llavors les dades en una nota privada (gist) del teu compte de GitHub i les combina element a element: si afegeixes coses als dos aparells alhora, no es perd res.
+
+També pots fer servir **Exporta una còpia** per guardar un fitxer de còpia, i **Importa una còpia** per recuperar-la.
+
+## Instal·lar-la a l'ordinador
+
+1. Obre la mateixa adreça amb **Chrome** o **Edge**.
+2. A la barra d'adreces, prem la icona d'**instal·lar** (una pantalla amb una fletxa) → *Instal·la*.
+   També: menú ⋮ → *Desa i comparteix* → *Instal·la la pàgina com a aplicació*.
+3. Tindràs BitacoraGems amb icona pròpia a l'escriptori o al menú d'inici.
 
 ## Desfer canvis
 
